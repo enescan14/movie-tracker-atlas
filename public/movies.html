@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie Tracker - All Movies</title>
+</head>
+<body>
+    <h1>Movie List</h1>
+    <button type="button" onclick="location.href='index.html'">+ Add New Movie</button>
+    <br /><br />
+
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Director</th>
+                <th>Year</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="movieTableBody"></tbody>
+    </table>
+
+    <script>
+        const tableBody = document.getElementById("movieTableBody");
+
+        async function loadMovies() {
+            const response = await fetch("/api/movies");
+            const movies = await response.json();
+            tableBody.innerHTML = "";
+
+            movies.forEach((movie) => {
+                const row = document.createElement("tr");
+
+                [movie.title, movie.director, movie.year].forEach((val) => {
+                    const td = document.createElement("td");
+                    td.textContent = val;
+                    row.appendChild(td);
+                });
+
+                const actionCell = document.createElement("td");
+
+                const editBtn = document.createElement("button");
+                editBtn.textContent = "Edit";
+                editBtn.onclick = () => editMovie(movie);
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "Delete";
+                deleteBtn.onclick = () => deleteMovie(movie._id);
+
+                actionCell.appendChild(editBtn);
+                actionCell.appendChild(document.createTextNode(" "));
+                actionCell.appendChild(deleteBtn);
+                row.appendChild(actionCell);
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        async function editMovie(movie) {
+            const title = prompt("Movie Title:", movie.title);
+            const director = prompt("Director:", movie.director);
+            const year = prompt("Release Year:", movie.year);
+
+            if (title === null || director === null || year === null) {
+                return;
+            }
+
+            const updatedMovie = {
+                title: title.trim(),
+                director: director.trim(),
+                year: Number(year)
+            };
+
+            const response = await fetch("/api/movies/" + movie._id, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updatedMovie)
+            });
+
+            if (response.ok) {
+                alert("Movie updated successfully!");
+                loadMovies();
+            } else {
+                alert("Error updating movie.");
+            }
+        }
+
+        async function deleteMovie(id) {
+            const response = await fetch("/api/movies/" + id, {
+                method: "DELETE"
+            });
+
+            if (response.ok) {
+                alert("Movie deleted successfully!");
+                loadMovies();
+            } else {
+                alert("Error deleting movie.");
+            }
+        }
+
+        loadMovies();
+    </script>
+</body>
+</html>

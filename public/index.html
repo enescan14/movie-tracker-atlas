@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie Tracker - Add Movie</title>
+</head>
+<body>
+    <h1>Add a New Movie</h1>
+
+    <form id="movieForm">
+        <input type="text" id="title" placeholder="Movie Title" required />
+        <input type="text" id="director" placeholder="Director" required />
+        <input type="number" id="year" placeholder="Release Year" required />
+        <button type="submit">Add Movie</button>
+    </form>
+
+    <p id="statusMessage"></p>
+
+    <br />
+    <button type="button" onclick="location.href='movies.html'">View All Movies</button>
+
+    <script>
+        const movieForm = document.getElementById("movieForm");
+        const statusMessage = document.getElementById("statusMessage");
+
+        movieForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const newMovie = {
+                title: document.getElementById("title").value.trim(),
+                director: document.getElementById("director").value.trim(),
+                year: Number(document.getElementById("year").value)
+            };
+
+            const response = await fetch("/api/movies", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newMovie)
+            });
+
+            if (response.ok) {
+                statusMessage.textContent = "Movie added successfully!";
+                movieForm.reset();
+            } else {
+                statusMessage.textContent = "Error adding movie.";
+            }
+        });
+    </script>
+</body>
+</html>
