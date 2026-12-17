@@ -23,25 +23,27 @@ async function startServer() {
     }); // READ
 
     app.post("/api/movies", async (req, res) => {
-        const { title, director, year } = req.body;
-        if (!title || !director || year === undefined) {
-            return res.status(400).json({ error: "Title, director, and year are required." });
+        const { title, director, year, genre } = req.body;
+        if (!title || !director || year === undefined || !genre) {
+            return res.status(400).json({ error: "Title, director, year, and genre are required." });
         }
         const newMovie = {
             title,
             director,
-            year: Number(year)
+            year: Number(year),
+            genre
         };
         const result = await movies.insertOne(newMovie);
         res.status(201).json(result);
     }); // CREATE
 
     app.put("/api/movies/:id", async (req, res) => {
-        const { title, director, year } = req.body;
+        const { title, director, year, genre } = req.body;
         const updatedMovie = {
             title,
             director,
-            year: Number(year)
+            year: Number(year),
+            genre
         };
         const result = await movies.updateOne(
             { _id: new ObjectId(req.params.id) },

@@ -11,6 +11,7 @@
         <input type="text" id="title" placeholder="Movie Title" required />
         <input type="text" id="director" placeholder="Director" required />
         <input type="number" id="year" placeholder="Release Year" required />
+        <input type="text" id="genre" placeholder="Genre" required />
         <button type="submit">Add Movie</button>
     </form>
 
@@ -29,7 +30,8 @@
             const newMovie = {
                 title: document.getElementById("title").value.trim(),
                 director: document.getElementById("director").value.trim(),
-                year: Number(document.getElementById("year").value)
+                year: Number(document.getElementById("year").value),
+                genre: document.getElementById("genre").value.trim()
             };
 
             const response = await fetch("/api/movies", {

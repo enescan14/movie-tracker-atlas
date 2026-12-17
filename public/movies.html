@@ -15,6 +15,7 @@
                 <th>Title</th>
                 <th>Director</th>
                 <th>Year</th>
+                <th>Genre</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -32,7 +33,7 @@
             movies.forEach((movie) => {
                 const row = document.createElement("tr");
 
-                [movie.title, movie.director, movie.year].forEach((val) => {
+                [movie.title, movie.director, movie.year, movie.genre || "-"].forEach((val) => {
                     const td = document.createElement("td");
                     td.textContent = val;
                     row.appendChild(td);
@@ -61,15 +62,17 @@
             const title = prompt("Movie Title:", movie.title);
             const director = prompt("Director:", movie.director);
             const year = prompt("Release Year:", movie.year);
+            const genre = prompt("Genre:", movie.genre || "");
 
-            if (title === null || director === null || year === null) {
+            if (title === null || director === null || year === null || genre === null) {
                 return;
             }
 
             const updatedMovie = {
                 title: title.trim(),
                 director: director.trim(),
-                year: Number(year)
+                year: Number(year),
+                genre: genre.trim()
             };
 
             const response = await fetch("/api/movies/" + movie._id, {
